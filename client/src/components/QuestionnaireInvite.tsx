@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
+import { Link } from 'react-router-dom'
 import { DogRunIntro } from './DogRunIntro.tsx'
 
 export function QuestionnaireInvite() {
@@ -23,6 +24,9 @@ export function QuestionnaireInvite() {
       >
         תלחצי למעבר לשאלון ההיכרות
       </button>
+      <Link className="questionnaire-invite__schedule" to="/schedule">
+        ללוז של היום
+      </Link>
       {playing ? createPortal(<DogRunIntro />, document.body) : null}
     </section>
   )

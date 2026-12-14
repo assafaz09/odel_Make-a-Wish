@@ -29,6 +29,12 @@ type LegacySubmission = {
 
 type Submission = CurrentSubmission | LegacySubmission
 
+type ScheduleNote = {
+  id: string
+  text: string
+  createdAt: string | null
+}
+
 const legacyQuestions: { id: string; prompt: string; choices: Record<string, string> }[] = [
   {
     id: 'draw-subject',
@@ -109,6 +115,15 @@ function isSubmission(value: unknown): value is Submission {
   return typeof submission.id === 'string' && (submission.format === 'current' || submission.format === 'legacy') && Boolean(submission.answers)
 }
 
+function isScheduleNote(value: unknown): value is ScheduleNote {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    return false
+  }
+
+  const note = value as { id?: unknown; text?: unknown; createdAt?: unknown }
+  return typeof note.id === 'string' && typeof note.text === 'string' && (note.createdAt === null || typeof note.createdAt === 'string')
+}
+
 export function AdminPage() {
   const [password, setPassword] = useState('')
   const [submissions, setSubmissions] = useState<Submission[] | null>(null)
@@ -116,6 +131,8 @@ export function AdminPage() {
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  const [notes, setNotes] = useState<ScheduleNote[]>([])
+  const [notesError, setNotesError] = useState<string | null>(null)
 
   async function loadSubmissions(): Promise<void> {
     const response = await fetch('/api/admin/submissions')
@@ -136,6 +153,28 @@ export function AdminPage() {
     setSubmissions(next)
     setSelected((current) => new Set([...current].filter((id) => visible.has(id))))
     setError(null)
+    await loadNotes()
+  }
+
+  async function loadNotes(): Promise<void> {
+    try {
+      const response = await fetch('/api/admin/schedule-notes')
+      if (response.status === 401) {
+        setNotes([])
+        return
+      }
+
+      if (!response.ok) {
+        setNotesError('לא הצלחנו לטעון את ההערות.')
+        return
+      }
+
+      const body = (await response.json()) as { notes?: unknown }
+      setNotes(Array.isArray(body.notes) ? body.notes.filter(isScheduleNote) : [])
+      setNotesError(null)
+    } catch {
+      setNotesError('לא הצלחנו לטעון את ההערות.')
+    }
   }
 
   useEffect(() => {
@@ -167,6 +206,7 @@ export function AdminPage() {
         setSubmissions(Array.isArray(body.submissions) ? body.submissions.filter(isSubmission) : [])
         setSelected(new Set())
         setError(null)
+        await loadNotes()
       } catch {
         if (!cancelled) {
           setError('לא הצלחנו לטעון את התשובות.')
@@ -215,6 +255,8 @@ export function AdminPage() {
     await fetch('/api/admin/logout', { method: 'POST' })
     setSubmissions(null)
     setSelected(new Set())
+    setNotes([])
+    setNotesError(null)
   }
 
   function toggleSelected(id: string): void {
@@ -377,6 +419,22 @@ export function AdminPage() {
                 </article>
               ))}
             </div>
+            <section className="admin-notes" aria-labelledby="admin-notes-title">
+              <h2 id="admin-notes-title">הערות על הלוז</h2>
+              {notesError ? <p className="admin-error">{notesError}</p> : null}
+              {notes.length === 0 ? (
+                <p className="admin-notes__empty">אין הערות עדיין.</p>
+              ) : (
+                <div className="admin-list">
+                  {notes.map((note) => (
+                    <article className="admin-card" key={note.id}>
+                      <time dateTime={note.createdAt ?? undefined}>{formatWhen(note.createdAt)}</time>
+                      <p className="admin-notes__text">{note.text}</p>
+                    </article>
+                  ))}
+                </div>
+              )}
+            </section>
           </>
         )}
       </div>

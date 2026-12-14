@@ -5,6 +5,7 @@ import App from './App.tsx'
 import './index.css'
 import { AdminPage } from './pages/AdminPage.tsx'
 import { QuestionnairePage } from './pages/QuestionnairePage.tsx'
+import { SchedulePage } from './pages/SchedulePage.tsx'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -12,6 +13,7 @@ createRoot(document.getElementById('root')!).render(
       <Routes>
         <Route path="/" element={<App />} />
         <Route path="/questionnaire" element={<QuestionnairePage />} />
+        <Route path="/schedule" element={<SchedulePage />} />
         <Route path="/admin" element={<AdminPage />} />
       </Routes>
     </BrowserRouter>

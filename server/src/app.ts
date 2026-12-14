@@ -3,6 +3,7 @@ import cors from 'cors'
 import express, { type ErrorRequestHandler, type Express } from 'express'
 import type { AppConfig } from './config.ts'
 import { registerQuestionnaireRoutes } from './routes/questionnaire.ts'
+import { registerScheduleRoutes } from './routes/schedule.ts'
 
 const JSON_BODY_LIMIT = '8mb'
 
@@ -54,6 +55,7 @@ export function createApp(config: AppConfig): Express {
   })
 
   registerQuestionnaireRoutes(app, config)
+  registerScheduleRoutes(app, config)
 
   app.use('/api', (_req, res) => {
     res.status(404).json({ error: 'Not found' })
