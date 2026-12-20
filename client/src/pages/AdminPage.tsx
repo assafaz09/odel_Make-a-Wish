@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { questions, choiceLabel } from '../content/questions.ts'
+import { isTextQuestionId, questions, choiceLabel } from '../content/questions.ts'
 
 type YesNoValue = {
   choice: 'yes' | 'no' | null
@@ -16,6 +16,9 @@ type CurrentSubmission = {
     'human-body': YesNoValue
     'fashion-sketch': YesNoValue
     proportions: 'yes' | 'no' | 'what' | null
+    'dream-dress': string
+    'pasta-type': string
+    hobbies: string
   }
 }
 
@@ -456,8 +459,8 @@ function CurrentAnswers({ submission }: { submission: CurrentSubmission }) {
 }
 
 function renderCurrentAnswer(questionId: string, submission: CurrentSubmission) {
-  if (questionId === 'draw-likes') {
-    return submission.answers['draw-likes'] || 'לא נכתב'
+  if (isTextQuestionId(questionId)) {
+    return submission.answers[questionId] || 'לא נכתב'
   }
 
   if (questionId === 'drawing-file') {

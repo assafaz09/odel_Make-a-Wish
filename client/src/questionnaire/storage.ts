@@ -21,6 +21,9 @@ export type AnswerMap = {
   'human-body': YesNoAnswer
   'fashion-sketch': YesNoAnswer
   proportions: ProportionChoice | null
+  'dream-dress': string
+  'pasta-type': string
+  hobbies: string
 }
 
 export function emptyAnswers(): AnswerMap {
@@ -30,6 +33,9 @@ export function emptyAnswers(): AnswerMap {
     'human-body': { choice: null, note: '' },
     'fashion-sketch': { choice: null, note: '' },
     proportions: null,
+    'dream-dress': '',
+    'pasta-type': '',
+    hobbies: '',
   }
 }
 
@@ -115,6 +121,9 @@ function parseAnswers(value: unknown): AnswerMap {
     'human-body': readYesNo(raw['human-body']),
     'fashion-sketch': readYesNo(raw['fashion-sketch']),
     proportions: readProportion(raw.proportions),
+    'dream-dress': readText(raw['dream-dress']),
+    'pasta-type': readText(raw['pasta-type']),
+    hobbies: readText(raw.hobbies),
   }
 }
 

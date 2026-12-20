@@ -16,6 +16,9 @@ export type StoredAnswers = {
   'human-body': StoredYesNo
   'fashion-sketch': StoredYesNo
   proportions: 'yes' | 'no' | 'what' | null
+  'dream-dress': string
+  'pasta-type': string
+  hobbies: string
 }
 
 export type StoredDrawing = {
@@ -44,6 +47,13 @@ const expectedQuestions: CatalogQuestion[] = [
   { id: 'human-body', kind: 'yes-no', prompt: 'האם התנסית בציור גוף אומנותי?' },
   { id: 'fashion-sketch', kind: 'yes-no', prompt: 'האם התנסית בעבר בציור סקיצות של אופנה?' },
   { id: 'proportions', kind: 'choice', prompt: 'האם את מכירה את המושג ״פרופורציות״ בעיצוב?' },
+  { id: 'dream-dress', kind: 'text', prompt: 'מהי שמלת החלומות שלך?' },
+  {
+    id: 'pasta-type',
+    kind: 'text',
+    prompt: 'שמענו שאת אוהבת פסטה שמנת פטריות, איזה סוג פסטה את אוהבת (לינגוויני, פנה וכו׳)?',
+  },
+  { id: 'hobbies', kind: 'text', prompt: 'מה התחביבים שלך מלבד ציור?' },
 ]
 
 let catalogReady: boolean | null = null
@@ -89,7 +99,16 @@ export function normalizeSubmission(value: unknown): NormalizedSubmission | null
   }
 
   const raw = value as Record<string, unknown>
-  const allowed = new Set(['draw-likes', 'drawing-file', 'human-body', 'fashion-sketch', 'proportions'])
+  const allowed = new Set([
+    'draw-likes',
+    'drawing-file',
+    'human-body',
+    'fashion-sketch',
+    'proportions',
+    'dream-dress',
+    'pasta-type',
+    'hobbies',
+  ])
   if (Object.keys(raw).some((key) => !allowed.has(key))) {
     return null
   }
@@ -99,8 +118,20 @@ export function normalizeSubmission(value: unknown): NormalizedSubmission | null
   const fashionSketch = readYesNo(raw['fashion-sketch'])
   const proportions = readProportion(raw.proportions)
   const drawing = readDrawing(raw['drawing-file'])
+  const dreamDress = readText(raw['dream-dress'])
+  const pastaType = readText(raw['pasta-type'])
+  const hobbies = readText(raw.hobbies)
 
-  if (drawLikes === undefined || humanBody === undefined || fashionSketch === undefined || proportions === undefined || drawing === undefined) {
+  if (
+    drawLikes === undefined ||
+    humanBody === undefined ||
+    fashionSketch === undefined ||
+    proportions === undefined ||
+    drawing === undefined ||
+    dreamDress === undefined ||
+    pastaType === undefined ||
+    hobbies === undefined
+  ) {
     return null
   }
 
@@ -110,6 +141,9 @@ export function normalizeSubmission(value: unknown): NormalizedSubmission | null
       'human-body': humanBody,
       'fashion-sketch': fashionSketch,
       proportions,
+      'dream-dress': dreamDress,
+      'pasta-type': pastaType,
+      hobbies,
     },
     drawing,
   }

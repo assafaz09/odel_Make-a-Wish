@@ -14,12 +14,20 @@ export type Question = {
   choices?: QuestionChoice[]
 }
 
+export const textQuestionIds = ['draw-likes', 'dream-dress', 'pasta-type', 'hobbies'] as const
+
+export type TextQuestionId = (typeof textQuestionIds)[number]
+
 export const questions = rawQuestions as Question[]
 
 export const yesNoChoices = [
   { id: 'yes', label: 'כן' },
   { id: 'no', label: 'לא' },
 ] as const
+
+export function isTextQuestionId(id: string): id is TextQuestionId {
+  return (textQuestionIds as readonly string[]).includes(id)
+}
 
 export function choiceLabel(questionId: string, choiceId: string): string {
   if (choiceId === 'yes') {
