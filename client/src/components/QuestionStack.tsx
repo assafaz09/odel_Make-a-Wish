@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type ChangeEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { questions, yesNoChoices, type Question } from '../content/questions.ts'
+import { isTextQuestionId, questions, yesNoChoices, type Question, type TextQuestionId } from '../content/questions.ts'
 import { DRAWING_REJECTED, drawingSrc, readDrawingFile, type DrawingFile } from '../questionnaire/drawing.ts'
 import {
   readDraft,
@@ -305,8 +305,8 @@ export function QuestionStack() {
                   question={question}
                   answers={answers}
                   fileError={fileError}
-                  onTextChange={(text) => {
-                    remember({ ...answers, 'draw-likes': text })
+                  onTextChange={(questionId, text) => {
+                    remember({ ...answers, [questionId]: text })
                   }}
                   onDrawingChange={(event) => {
                     void onDrawingChange(event)
@@ -379,7 +379,7 @@ type QuestionFieldsProps = {
   question: Question
   answers: AnswerMap
   fileError: string | null
-  onTextChange: (text: string) => void
+  onTextChange: (questionId: TextQuestionId, text: string) => void
   onDrawingChange: (event: ChangeEvent<HTMLInputElement>) => void
   onDrawingClear: () => void
   onYesNo: (questionId: 'human-body' | 'fashion-sketch', choice: YesNoChoice) => void
@@ -398,15 +398,16 @@ function QuestionFields({
   onNote,
   onProportion,
 }: QuestionFieldsProps) {
-  if (question.kind === 'text') {
+  if (question.kind === 'text' && isTextQuestionId(question.id)) {
+    const questionId = question.id
     return (
       <textarea
         className="question-field"
-        value={answers['draw-likes']}
+        value={answers[questionId]}
         maxLength={2000}
         rows={4}
         onChange={(event) => {
-          onTextChange(event.target.value)
+          onTextChange(questionId, event.target.value)
         }}
       />
     )

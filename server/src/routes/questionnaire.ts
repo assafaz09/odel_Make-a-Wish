@@ -118,15 +118,22 @@ function toPublicSubmission(document: SubmissionDocument & { _id: ObjectId }) {
     format: 'current' as const,
     hasDrawing: typeof document.drawing?.data === 'string' && document.drawing.data.length > 0,
     answers: {
-      'draw-likes': typeof current['draw-likes'] === 'string' ? current['draw-likes'] : '',
+      'draw-likes': publicText(current['draw-likes']),
       'human-body': publicYesNo(current['human-body']),
       'fashion-sketch': publicYesNo(current['fashion-sketch']),
       proportions:
         current.proportions === 'yes' || current.proportions === 'no' || current.proportions === 'what'
           ? current.proportions
           : null,
+      'dream-dress': publicText(current['dream-dress']),
+      'pasta-type': publicText(current['pasta-type']),
+      hobbies: publicText(current.hobbies),
     },
   }
+}
+
+function publicText(value: unknown): string {
+  return typeof value === 'string' ? value : ''
 }
 
 function publicYesNo(value: unknown): StoredAnswers['human-body'] {
